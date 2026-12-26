@@ -96,13 +96,17 @@ export const GROUPS = [['coins', 'Coins'], ['shares', 'Shares'], ['funds', 'Fund
 export const SRC = { ecb: 'European Central Bank', ust: 'US Treasury', wb: 'World Bank' };
 // young contracts and the older record of the same thing
 export const LONGER = { 'xyz:GOLD': 'wb:Gold', 'xyz:SILVER': 'wb:Silver', 'xyz:PLATINUM': 'wb:Platinum', 'xyz:COPPER': 'wb:Copper', 'xyz:CL': 'wb:Crude-average', 'xyz:BRENTOIL': 'wb:Crude-average', 'xyz:NATGAS': 'wb:Natural-US', 'xyz:EUR': 'ecb:USD', 'para:10Y': 'ust:10Yr', 'para:2Y': 'ust:2Yr', 'para:30Y': 'ust:30Yr' };
+// A share can move from one place on Hyperliquid to another, and its letters stay. Headlines, countries and links that still name the old place find it at the new one;
+// a headline about something that is no longer traded at all is left out
+const PLACES = ['xyz', 'para', 'io', 'mkts'], alias = () => { for (const m of mk.list) { const t = !m.e && m.i.split(':')[1]; if (t) for (const p of PLACES) BY[p + ':' + t] ??= m; } };
+const ours = (L) => L.filter((x) => BY[x.m]).map((x) => Object.assign(x, { m: BY[x.m].i }));
 const jobs = new Map();
-export const getJSON = (p) => { let j = jobs.get(p); if (!j) { j = fetch(p).then((r) => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); j.catch(() => jobs.delete(p)); jobs.set(p, j); } return j; };
+export const getJSON = (p) => { let j = jobs.get(p); if (!j) { j = fetch(p).then((r) => { if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }); if (p === 'data/news.json') j = j.then(ours); j.catch(() => jobs.delete(p)); jobs.set(p, j); } return j; };
 export const forget = (p) => jobs.delete(p);
 // Asked for again, it changes the markets where they are, so that whoever holds one sees its new price. True if there was something new
 export async function loadMarkets(again) {
   if (again) forget('data/markets.json'); const j = await getJSON('data/markets.json'); if (j.at * 1000 <= (mk.at || 0)) return false; mk.at = j.at * 1000; mk.live = !!j.live; mk.alone = j.live === 2; mk.told = (j.told || j.at) * 1000;
-  mk.list = j.m.map((m) => { const o = BY[m.i]; if (!o) BY[m.i] = m; else { for (const k in o) if (!(k in m)) delete o[k]; Object.assign(o, m); } SLUG[m.u_] = m.i; return BY[m.i]; }); return true;
+  mk.list = j.m.map((m) => { const o = BY[m.i]; if (!o) BY[m.i] = m; else { for (const k in o) if (!(k in m)) delete o[k]; Object.assign(o, m); } SLUG[m.u_] = m.i; return BY[m.i]; }); alias(); return true;
 }
 // what came after a headline: the hour that followed, or, if it is not over yet, the minutes so far
 export const since = (x) => (x.o ? `${plural(x.o, 'minute')} later, still counting` : 'in the hour after');

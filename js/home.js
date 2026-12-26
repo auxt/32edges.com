@@ -1,12 +1,12 @@
 // The start page: a harbour at night. Every tower is a market, its lit windows are its last seven days,
 // the water is as rough as bitcoin is now, and every drop that falls into it is a headline.
-import { $, $$, K, rgb, BY, mk, DAY, clamp, lerp, ease, easeOut, isN, near, wake, sleep, motion, fit, onSize, onSeen, font, HEAD, glow, tip, tween, money, pct, num, day, hhmm, plural, icon, ICON, esc, sparkOf, sparkSVG, openChart, dive, tone, getJSON, go, since, lastDay } from './core.js?v=5123f8ec';
-import { openFind } from './find.js?v=5123f8ec';
-import { LIST } from './studies.js?v=5123f8ec';
-import { sun, RAD } from './geo.js?v=5123f8ec';
-import { status } from './hours.js?v=5123f8ec';
-import { Water } from './water.js?v=5123f8ec';
-import { DOORS, globe, vec } from './doors.js?v=5123f8ec';
+import { $, $$, K, rgb, BY, mk, DAY, clamp, lerp, ease, easeOut, isN, near, wake, sleep, motion, fit, onSize, onSeen, font, HEAD, glow, tip, tween, money, pct, num, day, hhmm, plural, icon, ICON, esc, sparkOf, sparkSVG, openChart, dive, tone, getJSON, go, since, lastDay } from './core.js?v=9368982c';
+import { openFind } from './find.js?v=9368982c';
+import { LIST } from './studies.js?v=9368982c';
+import { sun, RAD } from './geo.js?v=9368982c';
+import { status } from './hours.js?v=9368982c';
+import { Water } from './water.js?v=9368982c';
+import { DOORS, globe, vec } from './doors.js?v=9368982c';
 
 const S = { on: false, seen: true, W: 0, H: 0, T: [], rise: 0, rings: new Float32Array(24), hot: null, cur: null, ix: -1, wait: 1.2, a: .5, b: -.38, va: 0, home: null, today: [], base: [], loss: 45.8, ex: [], doors: [], flick: 0 };
 let sky, sea, fx, water, small, holo, box, txt;
@@ -15,7 +15,7 @@ const ROOMS = [['charts', 'What does the chart say?'], ['movers', 'What is movin
 
 export async function init() {
   $('#r-home').innerHTML = `<div class="hero" id="h"><canvas id="h-sky" aria-hidden="true"></canvas><canvas id="h-sea" aria-hidden="true"></canvas><canvas id="h-fx" role="img" aria-label="A harbour at night. Every tower is a market and its lit windows show its last seven days. Touch a tower to open its chart. The same markets are in the finder."></canvas>
-  <div id="h-text"><h1 tabindex="-1">See markets move.</h1><p class="lead">Coins, shares, gold, oil and money, ${mk.list.length} of them, drawn so that anyone can read them. Free, and without an account.</p><button type="button" id="h-seek"><span class="vh">Find a market, a country, or say what you want to see. For example: </span>${icon(ICON.find, 20)}<span id="h-type">${WISH[0]}</span></button><div class="row" id="h-quick">${['BTC', 'xyz:NVDA', 'xyz:SP500', 'xyz:GOLD'].map((i) => `<button type="button" class="btn cut" data-i="${i}">${esc(BY[i].n)}</button>`).join('')}<button type="button" class="btn cut" data-i="?">Surprise me</button></div></div>
+  <div id="h-text"><h1 tabindex="-1">See markets move.</h1><p class="lead">Coins, shares, gold, oil and money, ${mk.list.length} of them, drawn so that anyone can read them. Free, and without an account.</p><button type="button" id="h-seek"><span class="vh">Find a market, a country, or say what you want to see. For example: </span>${icon(ICON.find, 20)}<span id="h-type">${WISH[0]}</span></button><div class="row" id="h-quick">${['BTC', 'xyz:NVDA', 'xyz:SP500', 'xyz:GOLD'].filter((i) => BY[i]).map((i) => `<button type="button" class="btn cut" data-i="${i}">${esc(BY[i].n)}</button>`).join('')}<button type="button" class="btn cut" data-i="?">Surprise me</button></div></div>
   <a id="h-globe" href="#world">The world right now</a><a id="h-drop" href="#news" hidden></a></div>
   <div class="wrap wide" id="h-body"><p class="src cap">Every tower is a market: the taller, the more it is traded. Its windows are its last seven days. The water is as rough as bitcoin is now. Every drop is a headline.</p>
   <ul id="doors">${ROOMS.map(([k, q]) => `<li><a class="door cut" href="#${k}" data-k="${k}"><canvas aria-hidden="true"></canvas><h2>${q}</h2><p></p></a></li>`).join('')}</ul>

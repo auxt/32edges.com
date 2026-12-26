@@ -1,6 +1,6 @@
 // Did it matter? Every headline is a drop. It falls into the water at its own minute, and the ripple is what the price did in the hour after.
-import { $, $$, K, rgb, BY, mk, DAY, clamp, lerp, ease, easeOut, near, wake, sleep, motion, fit, onSize, font, HEAD, glow, money, pct, num, day, hhmm, plural, choice, icon, ICON, esc, openChart, tone, getJSON, mem, say, go, since, lastDay } from './core.js?v=5123f8ec';
-import { luck } from './play.js?v=5123f8ec';
+import { $, $$, K, rgb, BY, mk, DAY, clamp, lerp, ease, easeOut, near, wake, sleep, motion, fit, onSize, font, HEAD, glow, money, pct, num, day, hhmm, plural, choice, icon, ICON, esc, openChart, tone, getJSON, mem, say, go, since, lastDay } from './core.js?v=9368982c';
+import { luck } from './play.js?v=9368982c';
 
 const S = { tab: 'was', per: 'day', only: false, m: '', on: false, sel: null, hot: null, drops: [], v: 0, q: null }; let N = [], CAL = [], cv, W = 0, H = 0;
 export async function init() {
@@ -51,7 +51,7 @@ function frame(dt) {
 function drop(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); g.moveTo(x, y - r * 1.5); g.bezierCurveTo(x + r * 1.15, y - r * .1, x + r, y + r, x, y + r); g.bezierCurveTo(x - r, y + r, x - r * 1.15, y - r * .1, x, y - r * 1.5); g.fill(); }
 
 // ---- what comes next
-function next() { const o = $('#n-cal'); o.innerHTML = CAL.map((c, i) => `<li class="cut"><div class="when"><b class="cd num" data-t="${c.t}"></b><span>${new Date(c.t * 1000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${hhmm(c.t * 1000)}</span></div><h2>${c.n}</h2><p class="note">${c.w}</p><ul>${c.r.map(([m, x, sure, n]) => `<li><button type="button" class="lk" data-chart="${m}">${esc(BY[m].n)}</button><span class="times"><i class="${sure ? 'sure' : ''}" style="width:${Math.min(100, x / 3.6 * 100)}%;animation-delay:${i * 90}ms"></i><u></u></span><span class="num">${num(x, 1)} times usual</span><small>${sure ? `${n} releases` : 'could be luck'}</small></li>`).join('')}</ul></li>`).join(''); o.onclick = (e) => { const b = e.target.closest('[data-chart]'); if (b) openChart(b.dataset.chart); }; tickCal(); }
+function next() { const o = $('#n-cal'); o.innerHTML = CAL.map((c, i) => `<li class="cut"><div class="when"><b class="cd num" data-t="${c.t}"></b><span>${new Date(c.t * 1000).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${hhmm(c.t * 1000)}</span></div><h2>${c.n}</h2><p class="note">${c.w}</p><ul>${c.r.filter(([m]) => BY[m]).map(([m, x, sure, n]) => `<li><button type="button" class="lk" data-chart="${m}">${esc(BY[m].n)}</button><span class="times"><i class="${sure ? 'sure' : ''}" style="width:${Math.min(100, x / 3.6 * 100)}%;animation-delay:${i * 90}ms"></i><u></u></span><span class="num">${num(x, 1)} times usual</span><small>${sure ? `${n} releases` : 'could be luck'}</small></li>`).join('')}</ul></li>`).join(''); o.onclick = (e) => { const b = e.target.closest('[data-chart]'); if (b) openChart(b.dataset.chart); }; tickCal(); }
 function tickCal() { for (const e of $$('#n-cal .cd')) { const s = +e.dataset.t - Date.now() / 1000; e.textContent = s <= 0 ? 'out now' : s > 172800 ? `${Math.floor(s / 86400)} days ${Math.floor(s % 86400 / 3600)} h` : [s / 3600, s % 3600 / 60, s % 60].map((v) => String(Math.floor(v)).padStart(2, '0')).join(':'); } }
 
 // ---- could you tell?

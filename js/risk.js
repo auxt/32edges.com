@@ -1,6 +1,6 @@
 // How far prices may travel, worked out here from a year of daily moves. The same steps as in our tests:
 // volatility that forgets 6% a day, correlations of 120 days pulled a fifth of the way to their average.
-import { getJSON, forget, isN, DAY } from './core.js?v=5123f8ec';
+import { getJSON, forget, isN, DAY } from './core.js?v=9368982c';
 export const K50 = .6863, K90 = 2.0982;
 let job = null;
 export const days = (again) => (again && (forget('data/days.json'), (job = null)), (job ??= getJSON('data/days.json').then((d) => {

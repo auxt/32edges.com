@@ -1,8 +1,8 @@
 // One chart. Everything on it moves on one clock: the window, the price scale, the step of the candles and their shape.
-import { $, K, rgb, DAY, HOUR, clamp, lerp, ease, easeOut, isN, near, wake, sleep, tween, motion, fit, onSize, font, HEAD, pill, glow, day, money, pct, num, plain, big, say, roll, tone } from './core.js?v=5123f8ec';
-import { series, hours, STEP, ORDER } from './bars.js?v=5123f8ec';
-import { heikinAshi } from './ind.js?v=5123f8ec';
-import { STUDY } from './studies.js?v=5123f8ec';
+import { $, K, rgb, DAY, HOUR, clamp, lerp, ease, easeOut, isN, near, wake, sleep, tween, motion, fit, onSize, font, HEAD, pill, glow, day, money, pct, num, plain, big, say, roll, tone } from './core.js?v=9368982c';
+import { series, hours, STEP, ORDER } from './bars.js?v=9368982c';
+import { heikinAshi } from './ind.js?v=9368982c';
+import { STUDY } from './studies.js?v=9368982c';
 
 const KIND = { candles: { c: 1 }, hollow: { c: 1, o: 1 }, bars: { c: 1, r: 1 }, ha: { c: 1, ha: 1 }, line: { l: 1 }, area: { l: 1, a: 1 }, base: { l: 1, b: 1 } };
 const mixCol = (p) => { const a = rgb.dn.split(','), b = rgb.up.split(','); return a.map((v, i) => Math.round(lerp(+v, +b[i], p))).join(','); };
