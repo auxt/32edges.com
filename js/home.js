@@ -1,12 +1,12 @@
 // The start page: a harbour at night. Every tower is a market, its lit windows are its last seven days,
 // the water is as rough as bitcoin is now, and every drop that falls into it is a headline.
-import { $, $$, K, rgb, BY, mk, DAY, clamp, lerp, ease, easeOut, isN, near, wake, sleep, motion, fit, onSize, onSeen, font, HEAD, glow, tip, tween, money, pct, num, day, hhmm, plural, icon, ICON, esc, sparkOf, sparkSVG, openChart, dive, tone, getJSON, go, since, lastDay } from './core.js?v=9368982c';
-import { openFind } from './find.js?v=9368982c';
-import { LIST } from './studies.js?v=9368982c';
-import { sun, RAD } from './geo.js?v=9368982c';
-import { status } from './hours.js?v=9368982c';
-import { Water } from './water.js?v=9368982c';
-import { DOORS, globe, vec } from './doors.js?v=9368982c';
+import { $, $$, K, rgb, BY, mk, DAY, clamp, lerp, ease, easeOut, isN, near, wake, sleep, motion, fit, onSize, onSeen, font, HEAD, glow, tip, tween, money, pct, num, day, hhmm, plural, icon, ICON, esc, sparkOf, sparkSVG, openChart, dive, tone, getJSON, go, since, lastDay } from './core.js?v=5109e060';
+import { openFind } from './find.js?v=5109e060';
+import { LIST } from './studies.js?v=5109e060';
+import { sun, RAD } from './geo.js?v=5109e060';
+import { status } from './hours.js?v=5109e060';
+import { Water } from './water.js?v=5109e060';
+import { DOORS, globe, vec } from './doors.js?v=5109e060';
 
 const S = { on: false, seen: true, W: 0, H: 0, T: [], rise: 0, rings: new Float32Array(24), hot: null, cur: null, ix: -1, wait: 1.2, a: .5, b: -.38, va: 0, home: null, today: [], base: [], loss: 45.8, ex: [], doors: [], flick: 0 };
 let sky, sea, fx, water, small, holo, box, txt;

@@ -1,7 +1,7 @@
 // Every market as a bubble in the harbour's water. Above the surface it is up, below it is down;
 // the further from the surface, the bigger the move for that market. Bubbles are bodies: they float, push, can be thrown, and can turn into a map.
-import { $, $$, K, rgb, BY, mk, DAY, GROUPS, clamp, lerp, ease, easeOut, isN, near, wake, sleep, motion, fit, onSize, font, HEAD, glow, pill, mem, mine, star, money, pct, num, day, plural, choice, icon, ICON, esc, sparkOf, sparkSVG, openChart, tone, tween, say, roll, dive, fitText } from './core.js?v=9368982c';
-import { days } from './risk.js?v=9368982c';
+import { $, $$, K, rgb, BY, mk, DAY, GROUPS, clamp, lerp, ease, easeOut, isN, near, wake, sleep, motion, fit, onSize, font, HEAD, glow, pill, mem, mine, star, money, pct, num, day, plural, choice, icon, ICON, esc, sparkOf, sparkSVG, openChart, tone, tween, say, roll, dive, fitText } from './core.js?v=5109e060';
+import { days } from './risk.js?v=5109e060';
 
 export const THEMES = [['big', 'Big coins'], ['chain', 'Newer chains'], ['defi', 'Coin finance'], ['meme', 'Memes'], ['aic', 'AI coins'], ['game', 'Games'], ['chips', 'Chips'], ['ai', 'AI and software', 'AI'], ['cfirm', 'Crypto firms'], ['space', 'Space, defence, energy', 'Space, energy'], ['other', 'Other shares'], ['funds', 'Funds and indices', 'Funds'], ['comm', 'Commodities'], ['money', 'Currencies and rates', 'Money']];
 const S = { mode: 'water', per: 'd', g: 'all', j: null, play: false, B: [], pop: new Set(), hot: null, held: null, bits: [], rip: [], D: null, tilt: 0 };
@@ -40,7 +40,7 @@ function at(n) {
   for (const b of S.B) { const r = D.r[b.m.i], v = r?.x[j]; b.has = isN(v); if (!b.has) { b.k = 0; b.un = 0; b.dv = 0; continue; } const a = []; for (let q = Math.max(0, j - 180); q < j; q++) if (isN(r.x[q]) && (b.m.g === 'coins' || [0, 6].includes(new Date((D.end - (N - 1) + q) * DAY).getUTCDay()) === we)) a.push(Math.abs(r.x[q])); if (a.length < 40) { b.has = false; b.k = 0; b.un = 0; continue; } a.sort((x, y) => x - y); const q9 = a[Math.floor(a.length * .9)] || 1e-9; b.dv = 100 * (Math.exp(v) - 1); b.k = Math.abs(v) / q9; let lo = 0; while (lo < a.length && a[lo] < Math.abs(v)) lo++; b.pr = Math.round(100 * lo / a.length); b.un = b.pr >= 90 ? 1 : 0; c++; un += b.un; }
   S.cnt = [un, c]; words(); aim();
 }
-function go() { S.play = true; S.n = +$('#mv-t').value >= 268 ? 120 : +$('#mv-t').value; S.acc = 0; $('#mv-play').innerHTML = icon(ICON.pause, 18) + ' Pause'; shut(); at(Math.floor(S.n)); wake(frame); }
+function go() { S.play = true; S.n = +$('#mv-t').value >= 268 ? 0 : +$('#mv-t').value; S.acc = 0; $('#mv-play').innerHTML = icon(ICON.pause, 18) + ' Pause'; shut(); at(Math.floor(S.n)); wake(frame); }
 function stop() { if (!S.play) return; S.play = false; $('#mv-play').innerHTML = icon(ICON.play, 18) + ' Play the last nine months'; }
 
 function words() {
@@ -82,7 +82,7 @@ function settle() { for (const b of S.B) { b.born = 0; b.x = b.tx; b.y = b.ty; b
 
 function wave(x) { const t = motion.t; let y = Math.sin(x * .0105 + t * .9) * 4 + Math.sin(x * .023 - t * 1.35) * 2.2; for (const r of S.rip) { const d = Math.abs(x - r.x), f = r.t * 330; if (d < f + 60) y += r.a * Math.exp(-r.t * 1.7) * Math.cos((d - f) * .045) * Math.exp(-(((d - f) / 90) ** 2)); } return y; }
 function frame(dt) {
-  if (!S.on || !cv.clientWidth) return false; if (!W) { W = cv.clientWidth; H = cv.clientHeight; aim(true); } if (S.play) { S.acc += dt; if (S.acc > .115) { S.acc = 0; S.n++; if (S.n >= 270) { stop(); now(); } else at(S.n); } }
+  if (!S.on || !cv.clientWidth) return false; if (!W) { W = cv.clientWidth; H = cv.clientHeight; aim(true); } if (S.play) { S.acc += dt; if (S.acc > .115) { S.acc -= .115; S.n++; if (S.n >= 270) { stop(); now(); } else at(S.n); } }
   if (!motion.calm) { const k = Math.max(1, Math.ceil(dt / .0167)); for (let i = 0; i < k; i++) step(dt / k); }
   const [g, w, h] = fit(cv); const sea = S.sea, water = S.wat = near(S.wat ?? 1, S.mode === 'water' ? 1 : 0, 4, dt); S.rip = S.rip.filter((r) => (r.t += dt) < 3.4);
   if (water > .01) {
@@ -126,7 +126,7 @@ function hover(g, b, w, h) { const s1 = b.m.n, s2 = b.has ? pct(b.dv) : 'no pric
 function find(x, y) { for (let i = 0; i < S.B.length; i++) { const b = S.B[S.B.length - 1 - i]; if (S.mode === 'map' ? Math.abs(b.x - x) < b.w / 2 && Math.abs(b.y - y) < b.h / 2 : Math.hypot(b.x - x, b.y - y) < Math.max(b.r, 9) + 2) return b; } return null; }
 function hands() {
   let p0 = null, last = null, moved = 0; const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointermove', (e) => { const [x, y] = pos(e); if (S.held) { const b = S.held, t = Math.max(8, e.timeStamp - last[2]); b.vx = lerp(b.vx, (x - last[0]) / t * 1000, .5); b.vy = lerp(b.vy, (y - last[1]) / t * 1000, .5); b.x = x + p0[2]; b.y = y + p0[3]; moved += Math.abs(x - last[0]) + Math.abs(y - last[1]); last = [x, y, e.timeStamp]; if (motion.calm) wake(frame); return; } const h = find(x, y); if (h !== S.hot) { S.hot = h; cv.style.cursor = h ? 'pointer' : 'default'; wake(frame); } if (S.mode === 'water' && !h && last && Math.abs(y - S.sea) < 34 && Math.abs(x - last[0]) > 14 && !motion.calm) { S.rip.push({ x, a: 5, t: 0 }); if (S.rip.length > 14) S.rip.shift(); last = [x, y, e.timeStamp]; } last ??= [x, y, e.timeStamp]; if (!S.held && Math.abs(x - last[0]) > 60) last = [x, y, e.timeStamp]; });
+  cv.addEventListener('pointermove', (e) => { const [x, y] = pos(e); if (S.tap && S.mode !== 'map' && Math.abs(x - p0[0]) > 6) { S.held = S.tap; S.tap = null; cv.setPointerCapture(e.pointerId); } if (S.held) { const b = S.held, t = Math.max(8, e.timeStamp - last[2]); b.vx = lerp(b.vx, (x - last[0]) / t * 1000, .5); b.vy = lerp(b.vy, (y - last[1]) / t * 1000, .5); b.x = x + p0[2]; b.y = y + p0[3]; moved += Math.abs(x - last[0]) + Math.abs(y - last[1]); last = [x, y, e.timeStamp]; if (motion.calm) wake(frame); return; } const h = find(x, y); if (h !== S.hot) { S.hot = h; cv.style.cursor = h ? 'pointer' : 'default'; wake(frame); } if (S.mode === 'water' && !h && last && Math.abs(y - S.sea) < 34 && Math.abs(x - last[0]) > 14 && !motion.calm) { S.rip.push({ x, a: 5, t: 0 }); if (S.rip.length > 14) S.rip.shift(); last = [x, y, e.timeStamp]; } last ??= [x, y, e.timeStamp]; if (!S.held && Math.abs(x - last[0]) > 60) last = [x, y, e.timeStamp]; });
   cv.addEventListener('pointerdown', (e) => { const [x, y] = pos(e), b = find(x, y); shut(); if (!b) { if (S.mode === 'water') { S.rip.push({ x, a: 16, t: 0 }); wake(frame); } return; } moved = 0; p0 = [x, y, b.x - x, b.y - y]; last = [x, y, e.timeStamp]; S.hot = b; if (S.mode !== 'map' && e.pointerType !== 'touch') { S.held = b; cv.setPointerCapture(e.pointerId); } else S.tap = b; wake(frame); });
   cv.addEventListener('pointerup', () => { const b = S.held || S.tap; S.held = S.tap = null; if (b && moved < 6) openCard(b); else if (b) { const v = Math.hypot(b.vx, b.vy); if (v < 40) b.vx = b.vy = 0; if (S.mode === 'water') S.rip.push({ x: b.x, a: Math.min(24, v / 60), t: 0 }); } wake(frame); }); cv.addEventListener('pointercancel', () => { S.held = S.tap = null; }); cv.addEventListener('pointerleave', () => { if (!S.held) { S.hot = null; wake(frame); } });
 }

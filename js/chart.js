@@ -1,8 +1,8 @@
 // One chart. Everything on it moves on one clock: the window, the price scale, the step of the candles and their shape.
-import { $, K, rgb, DAY, HOUR, clamp, lerp, ease, easeOut, isN, near, wake, sleep, tween, motion, fit, onSize, font, HEAD, pill, glow, day, money, pct, num, plain, big, say, roll, tone } from './core.js?v=9368982c';
-import { series, hours, STEP, ORDER } from './bars.js?v=9368982c';
-import { heikinAshi } from './ind.js?v=9368982c';
-import { STUDY } from './studies.js?v=9368982c';
+import { $, K, rgb, DAY, HOUR, clamp, lerp, ease, easeOut, isN, near, wake, sleep, tween, motion, fit, onSize, font, HEAD, pill, glow, day, money, pct, num, plain, big, say, roll, tone } from './core.js?v=5109e060';
+import { series, hours, STEP, ORDER } from './bars.js?v=5109e060';
+import { heikinAshi } from './ind.js?v=5109e060';
+import { STUDY } from './studies.js?v=5109e060';
 
 const KIND = { candles: { c: 1 }, hollow: { c: 1, o: 1 }, bars: { c: 1, r: 1 }, ha: { c: 1, ha: 1 }, line: { l: 1 }, area: { l: 1, a: 1 }, base: { l: 1, b: 1 } };
 const mixCol = (p) => { const a = rgb.dn.split(','), b = rgb.up.split(','); return a.map((v, i) => Math.round(lerp(+v, +b[i], p))).join(','); };
@@ -26,12 +26,12 @@ export class Chart {
   // ---- what is shown
   async set(id, o = {}) {
     const my = (this.asked = {}); const S = await series(id); if (this.asked !== my) return false;
-    const old = this.S, days = o.span ?? (old ? this.tb - this.ta : null); if (old && this.geo?.length && !motion.calm) this.ghost = this.geo.slice(); else this.ghost = null;
+    const old = this.S, days = o.span ?? (old ? (this.tb - this.ta) / (1 + this.room()) : null); if (old && this.geo?.length && !motion.calm) this.ghost = this.geo.slice(); else this.ghost = null;
     this.S = S; this.m = S.m; this.yman = null; this.lv = null; this.tr = null; this.cut = null; this.ticks.x.clear(); this.ticks.y.clear();
     if (S.flat && !KIND[this.kind].l) { this.was = this.kind; this.kind = 'area'; } else if (!S.flat && this.was) { this.kind = this.was; this.was = null; }
     const view = o.view ? [S.u(o.view[0]), S.u(o.view[1])] : null;
     if (view) { this.ta = view[0]; this.tb = view[1]; } else if (old && old.monthly === S.monthly && days && !o.span) this.last(days, true); else if (o.span) this.span(o.span, true); else this.span(this.start(), true);
-    this.a = this.ta; this.b = this.tb; this.vel = 0; this.lo = null; this.born = 0; this.ready = true; this.near(); this.label(); this.tell('market', S.m); this.poke(); return true;
+    this.bounds(); this.a = this.ta; this.b = this.tb; this.vel = 0; this.lo = null; this.born = 0; this.ready = true; this.near(); this.label(); this.tell('market', S.m); this.poke(); return true;
   }
   start() { return this.S.monthly ? 240 : Math.min(this.S.n, this.small ? 90 : this.cv.clientWidth < 560 ? 75 : 170); }
   get W() { return Math.max(40, this.cv.clientWidth - this.axis()); }
@@ -127,10 +127,11 @@ export class Chart {
   }
   bounds() {
     const w = this.tb - this.ta, S = this.S, e = this.cut ?? S.end, max = Math.max(e * 1.12, 8), min = S.m.h ? .2 : S.monthly ? 5 : 5; let a = this.ta, b = this.tb;
-    if (w > max) { const c = (a + b) / 2; a = c - max / 2; b = c + max / 2; } if (w < min) { const c = (a + b) / 2; a = c - min / 2; b = c + min / 2; }
+    if (w > max) { b = Math.min(b, e + max * .07); a = b - max; } if (w < min) { const c = (a + b) / 2; a = c - min / 2; b = c + min / 2; }
     const q = b - a, r = e + q * Math.max(.45, this.extra), l = -q * .25; if (b > r) { a -= b - r; b = r; } if (a < l && b - a < max * .99) { b += l - a; a = l; } this.ta = a; this.tb = b;
   }
   range(L, i0, i1, dt) {
+    if (i1 < i0) return false;
     let lo = 1e300, hi = -1e300; const f = this.w.c < .5 || this.S.flat;
     const step = Math.max(1, Math.floor((i1 - i0) / 4000));
     for (let i = i0; i <= i1; i += step) { const q = this.bar(L, i); if (f) { if (q[3] < lo) lo = q[3]; if (q[3] > hi) hi = q[3]; } else { if (q[2] < lo) lo = q[2]; if (q[1] > hi) hi = q[1]; } }
